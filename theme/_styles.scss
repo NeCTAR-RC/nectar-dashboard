@@ -572,8 +572,18 @@ blockquote .small:before {
 /*
  * Main Content Section
  */
+// A page with the top bar is a column: the top bar takes its natural height
+// and #main_content the rest, so the heights of the mega menu and the navbar
+// are never hard-coded. Pages without it (login, terms) keep their own layout.
+body:has(> .topbar) {
+  display: flex;
+  flex-direction: column;
+}
+
 #main_content {
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0; // lets #content_body scroll inside instead of growing the page
+  padding-top: 0; // the navbar sits in the flow above, so no space is kept for it
   #sidebar {
     position: relative;
     height: 100%;
@@ -613,6 +623,51 @@ blockquote .small:before {
 /*
  * Nav bar
  */
+// The top bar holds the ARDC mega menu with the navbar under it. Its z-index
+// lets the open menu panel cover the navbar, the sidebar and the content,
+// while dialog backdrops (1040), dialogs (1050) and toasts stay above it.
+// The lower half of the menu is transparent, and the agency asks for a white
+// header behind it so no faint grey line shows; the navbar keeps its grey.
+.topbar {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: $zindex-navbar-fixed;
+  background-color: #ffffff;
+  .navbar.navbar-fixed-top {
+    position: static; // in the flow under the menu, not fixed to the window
+    margin-bottom: 0;
+  }
+  // From 1200px up the menu's "Explore ARDC" tab hangs 20px into the navbar,
+  // just above the user menu. The navbar is taller there, 80px in place of
+  // the theme's 64px, so its items have clear space under the tab. Narrower
+  // windows have no tab and keep the theme's navbar height.
+  @media (min-width: 1200px) {
+    $navbar-height-under-tab: 80px;
+    // Bootstrap's formula for $navbar-padding-vertical, with the new height
+    $navbar-padding-under-tab: ($navbar-height-under-tab - $line-height-computed) / 2;
+    .navbar.navbar-fixed-top {
+      min-height: $navbar-height-under-tab;
+      .navbar-brand {
+        height: $navbar-height-under-tab;
+        line-height: $navbar-height-under-tab; // keeps the logo centred
+      }
+      .navbar-nav > li > a {
+        padding-top: $navbar-padding-under-tab;
+        padding-bottom: $navbar-padding-under-tab;
+        font-size: 16px; // the brand's size; the base 14px looks small in the taller bar
+      }
+    }
+  }
+  // The menu's inline min-height keeps 20px for its bar while the loader runs,
+  // but below 1200px the menu draws at 0px, so that space would close after
+  // load and pull the page up. !important is needed to beat the inline style.
+  ardc-megamenu {
+    @media (max-width: 1199.98px) {
+      min-height: 0 !important;
+    }
+  }
+}
+
 nav {
   &.navbar {
     background-color: #f3f3f3;

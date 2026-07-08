@@ -35,6 +35,29 @@
     </noscript>
     {% block content %}
       <div class='topbar'>
+        {% comment %}
+          The ARDC mega menu: a web component whose links and content are
+          managed on ardc.edu.au. data-host is the name the open menu shows
+          under "You are in"; each Nectar site uses the title of the menu
+          link that stands for it, and for the dashboard that link is
+          "Nectar Research Cloud". The loader stays next to the element
+          inside this block, so a page that replaces the block (the login
+          pages) gets neither, and the loader's onerror fallback, which hides
+          #ardc-menu, always finds the element.
+        {% endcomment %}
+        <ardc-megamenu
+          id="ardc-menu"
+          data-host="Nectar Research Cloud"
+          data-content-width="full"
+          style="display: block; opacity: 0; min-height: 20px;"
+        ></ardc-megamenu>
+        <script
+          id="ardc-megamenu-loader"
+          src="https://ardc.edu.au/wp-content/plugins/ardc-custom-web-components/dist/loaders/megamenu.min.js"
+          defer
+          data-no-optimize
+          onerror="document.getElementById('ardc-menu').style.display='none'"
+        ></script>
         {% include "header/_header.html" %}
       </div>
       <div id='main_content'>
