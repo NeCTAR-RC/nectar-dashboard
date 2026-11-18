@@ -1,0 +1,86 @@
+{% load static %}
+{% comment %}
+  Shared layout for the 403, 404 and 500 pages.
+
+  The 403 and 404 pages extend it when they are served. The 500 page does
+  not: errors/500_source.html extends it, and 500.html is that page
+  rendered once and saved as plain HTML (tools/refresh_500_page.py), so
+  serving it needs no templating at all.
+
+  Self-contained on purpose: the 500 page is rendered with an empty context
+  and no request. So nothing here may depend on the request, the context or
+  Horizon's base template. Styles and graphics are inlined; only the
+  favicon and the Figtree font are fetched, and the page still reads well
+  if either fails to load. The favicon block links the theme's favicon
+  through {% static %}; the 500 source fills it with an inline data URI
+  instead, so the saved page needs no static file.
+
+  Pages fill the blocks: title, heading, subheading, actions
+  (errors/_link_home.html as btn-primary, then errors/_link_help.html as
+  btn-default) and graphic (an errors/_graphic_*.svg include), and may
+  fill favicon. A status link, where a page has one, sits inside the
+  subheading text through errors/_link_status_inline.html; it is not an
+  action.
+
+  The first action is rendered as "Go home"; the inline script at the end
+  of the body turns it into "Go back" when the visitor came from another
+  dashboard page. Its braces must never pair up into template tags.
+{% endcomment %}<!DOCTYPE html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}{% endblock %} | ARDC Nectar Research Cloud</title>
+    {% block favicon %}<link rel="icon" href="{% static 'themes/nectar/img/favicon.ico' %}">{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+    <style>
+{% include "errors/_styles.css" %}
+    </style>
+  </head>
+  <body>
+    <main class="error-page">
+      <h1 class="error-heading">{% block heading %}{% endblock %}</h1>
+      <p class="error-subheading">{% block subheading %}{% endblock %}</p>
+      <nav class="error-actions" aria-label="Error page actions">
+        {% block actions %}{% endblock %}
+      </nav>
+      <div class="error-graphic">
+        {% block graphic %}{% endblock %}
+      </div>
+    </main>
+    <script>
+      /*
+       * Turn "Go home" into "Go back" to the previous page, but only when
+       * that page is on this dashboard and is not this page. Done in the
+       * browser because the 500 page renders without a request, so the
+       * server cannot see the referrer. A real href, not history.back(),
+       * also works in a tab with no history.
+       */
+      (function () {
+        var button = document.querySelector('[data-error-back]');
+        var previous;
+        if (!button) {
+          return;
+        }
+        try {
+          previous = new URL(document.referrer);
+        } catch (error) {
+          return;
+        }
+        if (previous.origin !== window.location.origin) {
+          return;
+        }
+        // A referrer never carries a fragment, so drop this page's own.
+        if (previous.href === window.location.href.split('#')[0]) {
+          return;
+        }
+        button.href = previous.href;
+        button.textContent = 'Go back';
+        button.classList.add('btn-back');
+      })();
+    </script>
+  </body>
+</html>

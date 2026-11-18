@@ -310,9 +310,9 @@ NOTES FOR TEST GENERATION (accordion panels, hangs)
 
 **Steps:**
   1. GET user_requests/view/<id>/, edit_request/<id>/ and edit_change_request/<id>/ for id in 146946, 138447, 137049. Do not submit. Data: 146946, 138447, 137049.
-    - expect: [verified live] view/<id>/ returns 403 with title '- Forbidden - Nectar Dashboard' (also view/152183/ returns 403)
-    - expect: [verified live after permission fix] edit_request/<id>/ returns 403 with title '- Forbidden - Nectar Dashboard'
-    - expect: [verified live after permission fix] edit_change_request/<id>/ returns 403 with title '- Forbidden - Nectar Dashboard'
+    - expect: [verified live] view/<id>/ returns 403 with title '403 Forbidden | ARDC Nectar Research Cloud' (Horizon's '- Forbidden - Nectar Dashboard' before the branded error pages) (also view/152183/ returns 403)
+    - expect: [verified live after permission fix] edit_request/<id>/ returns 403 with title '403 Forbidden | ARDC Nectar Research Cloud' (Horizon's '- Forbidden - Nectar Dashboard' before the branded error pages)
+    - expect: [verified live after permission fix] edit_change_request/<id>/ returns 403 with title '403 Forbidden | ARDC Nectar Research Cloud' (Horizon's '- Forbidden - Nectar Dashboard' before the branded error pages)
     - note: Before the fix (verified live 2026-10-30), edit_request returned 200 ('Edit Allocation Request - Nectar Dashboard') and edit_change_request returned 200 ('Request Allocation Extension - Nectar Dashboard').
 
 #### 1.21. 5.2 Status-guarded edit URLs and missing id

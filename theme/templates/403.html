@@ -1,0 +1,14 @@
+{% extends "errors/base.html" %}
+
+{% block title %}403 Forbidden{% endblock %}
+
+{% block heading %}You don’t have access to this page{% endblock %}
+
+{% block subheading %}Your account doesn’t have permission to view this content. Check that you’re working in the right project, or ask your project lead to grant you access. If you think you should have access, log out and log in again.{% endblock %}
+
+{% block actions %}
+  {% include "errors/_link_home.html" with variant="btn-primary" %}
+  {% include "errors/_link_help.html" with variant="btn-default" %}
+{% endblock %}
+
+{% block graphic %}{% include "errors/_graphic_403.svg" %}{% endblock %}

@@ -233,12 +233,13 @@ OBSERVED DISCREPANCIES FROM THE BRIEF (live results are the baseline)
 **Steps:**
   1. [verified live] As the admin, open /allocation/user_requests/view/146946/ (history record of 135408).
     - expect: HTTP 403, no redirect (URL unchanged)
-    - expect: Title '- Forbidden - Nectar Dashboard'; heading 'Forbidden'
-    - expect: Body text: 'You do not have the required privileges to access this content. If you believe this message to be in error, please contact your project manager.'
+    - expect: The theme's 403 page: title '403 Forbidden | ARDC Nectar Research Cloud'; heading 'You don’t have access to this page'
+    - expect: Body text: 'Your account doesn’t have permission to view this content. Check that you’re working in the right project, or ask your project lead to grant you access. If you think you should have access, log out and log in again.'
+    - note: Before the branded error pages, this was Horizon's 'Forbidden' page (title '- Forbidden - Nectar Dashboard', verified live).
   2. Open /allocation/requests/view/146946/ (admin view) for comparison.
     - expect: 200, 'View Allocation Request', 'Assimilated responsive archive'. The admin view does not deny history records.
   3. Open /allocation/user_requests/edit_request/146946/ and /allocation/user_requests/edit_change_request/146946/.
-    - expect: [verified live after permission fix] HTTP 403 with the same 'Forbidden' page as step 1 (title '- Forbidden - Nectar Dashboard'), for both URLs, even as an allocation admin
+    - expect: [verified live after permission fix] HTTP 403 with the same 403 page as step 1, for both URLs, even as an allocation admin
     - note: Before the fix, both returned 200 ('Edit Allocation Request - Nectar Dashboard' and 'Request Allocation Extension - Nectar Dashboard'), verified live on 2026-10-30.
 
 #### 1.17. Missing allocation id returns 404
@@ -279,7 +280,7 @@ OBSERVED DISCREPANCIES FROM THE BRIEF (live results are the baseline)
 
 **Steps:**
   1. [derived from code, not verified live] As a non-admin GET /allocation/requests/, /allocation/approved_requests/, requests/view/<id>/, requests/view/<id>/history, requests/edit_request/<id>/, approve_request/<id>/, reject_request/<id>/, approve_change_request/<id>/, edit_notes/<id>/.
-    - expect: Panel list URLs are blocked by Horizon panel permissions (redirect or 403; exact form not verified). Detail and edit views use UserPassesTestMixin with user_is_allocation_admin, so expect 403 with the same 'Forbidden' page as the history denial above. Capture exact status and text on first run with a non-admin account.
+    - expect: Panel list URLs are blocked by Horizon panel permissions (redirect or 403; exact form not verified). Detail and edit views use UserPassesTestMixin with user_is_allocation_admin, so expect 403 with the same 403 page as the history denial above (Horizon's NotAuthorized now renders that page too). Capture exact status and text on first run with a non-admin account.
     - note: Before the permission fix, the edit, approve, approve-change and reject views relied only on the Horizon panel permission (their test_func never ran). After the fix they also deny non-admins in the view itself; the visible result for a non-admin should be the same.
 
 #### 1.21. Regular user My Requests and user views

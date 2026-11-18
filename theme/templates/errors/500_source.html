@@ -1,0 +1,29 @@
+{% extends "errors/base.html" %}
+{% comment %}
+  Source of the 500 page. Django never serves this file.
+
+  Django loads 500.html when something has already gone wrong, and nothing
+  catches an error raised while the page is put together. So 500.html is
+  this page rendered once and saved as plain HTML: serving it needs no other
+  template, no tag library and no static file. The favicon is inline as a
+  data URI for the same reason.
+
+  After changing this file or anything it uses from errors/, refresh
+  500.html with tools/refresh_500_page.py. A test fails while the two
+  differ.
+{% endcomment %}
+
+{% block title %}500 Server error{% endblock %}
+
+{% block favicon %}<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAB0QAAAdEBDJFM8wAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANqSURBVFiFrZdNaFxVFMd/52Zm3iSZecEi1K+CaKXVjdqEKEq3URKTiR90V/zYCHURqBYLFh3BUlFpqS5EcCEug4LpDMG6FYLBtDVVWou6KiTESmzedJL33szc46LJNEE6ee/NnN09nP/5He575957hA6YFjHBPndKhP0t41Tnr6YqQw8NE2z4TCcKqA3kD24HBxCRR3fV3UNbfO3CderOfGjCOWBnpHjVqpNpDMizq4vQgR0IJHgnKhxARHprYVexuW4LXsrvVeRHgXQsoaLG6Ej6ucpMezugHI8NBxCkofKhTtLVlZTtl/NjgryZVC+w06Yyi4k/QVByfwL2JtWv21LiTyCiv7QJB5jfsgNaxIT7+o4q1r2dQlVqWZM7UbUr+ZQxc4Lkk5AVQuDp1Gan359/TVSPt2oOEfDtjUauUC36Z9yTCO8lKUCUz50x748mSad3uEG9fgW4K4J8TRvySLZ2fSHsdmeA3TH5f2e6UgMyvOw1/4GgXn8/GhxAu8U0PpYDhGo5FhMOwrsyvOzB+kkYlHMPI7wRL4m85Jf6hrIF73vgh6gyRS9k5rzJjbUB0IY5hSY4UFRP6RekVeSo6K0broVZI+YtKWI3HBJM5V5QMd/GhjczMJEd9T71S+6wwOA2wb85oyvfbPH4JfdPlAcTFwDXHaf7PnlmqZpEnMLqBUQSFyBwmaGl1bDc12+tnkBa9LDya3bMO7xFv/rdjl3G1C8DvQn41sCT6fPeubDfnVHliQgVj2RHvemNpekZX76qyicJ4IB+mRnzfvYfz78SCQ6gnNZpnFv1ADpJd5B1LwH3x6D/W0vZPbla1g9MeAXl7qhCUX3bKVQ+gvU2lAOsiciRGHAQivnhG9cCwmIcOICKHKtO9dxzM80m88+4Z4GhCDkuOYveY+G9ud2qZj7JGSLK107Be3nLdSzYw0B9W7WVCXmdmlpzMtEBBqhwcK2c3/+/lvHLfQ8YuOO2QrVVZ7Tye1hyB60ymwS+yaYTv4h0kkyQdS8CexLnQF9t61Xsl/qGUD2bUH7OOe8Ntj2Y+CW3jDISU2at5amecW+2/dGsLhMQ6SZsmoh81TPuzUIHJqPs8yt/IXI6hqRSD2vNR0xHhlPHpj8AFiIFixZ7X7w5F3asACn8UxHhCKCtI/Wis1D5bLPnPzWWRA1lv2eJAAAAAElFTkSuQmCC">{% endblock %}
+
+{% block heading %}Something went wrong on our end{% endblock %}
+
+{% block subheading %}The dashboard had a problem processing your request. Please try again in a few minutes, or check the {% include "errors/_link_status_inline.html" %} for known issues. If the problem continues, let us know.{% endblock %}
+
+{% block actions %}
+  {% include "errors/_link_home.html" with variant="btn-primary" %}
+  {% include "errors/_link_help.html" with variant="btn-default" %}
+{% endblock %}
+
+{% block graphic %}{% include "errors/_graphic_500.svg" %}{% endblock %}

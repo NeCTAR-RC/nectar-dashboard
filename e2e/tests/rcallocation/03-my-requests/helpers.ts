@@ -51,20 +51,8 @@ export async function open(page: Page, url: string): Promise<Response> {
   return response!;
 }
 
-export const FORBIDDEN_TEXT =
-  'You do not have the required privileges to access this content. ' +
-  'If you believe this message to be in error, please contact your ' +
-  'project manager.';
-
-// The Horizon 'Forbidden' page served with HTTP 403 and no redirect.
-export async function expectForbidden(page: Page, url: string) {
-  const response = await open(page, url);
-  expect(response.status(), url).toBe(403);
-  await expect(page).toHaveURL(url);
-  await expect(page).toHaveTitle('- Forbidden - Nectar Dashboard');
-  await expect(page.getByRole('heading', { name: 'Forbidden' })).toBeVisible();
-  await expect(page.getByText(FORBIDDEN_TEXT)).toBeVisible();
-}
+// A view's own access check failed: the theme's 403 page, no redirect.
+export { expect403Page as expectForbidden } from '../../../support/error-pages';
 
 export const EDIT_STATE_TEXT =
   'Allocation request cannot be edited in its current state';

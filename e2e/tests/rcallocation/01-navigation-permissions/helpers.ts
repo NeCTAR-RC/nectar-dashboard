@@ -6,6 +6,7 @@ import {
 } from '@playwright/test';
 
 import { BASE_URL } from '../../../support/env';
+import { expect403Page } from '../../../support/error-pages';
 import { expect } from '../../../support/fixtures';
 
 // Local helpers for suite 01.  Kept here rather than in e2e/support so the
@@ -92,36 +93,17 @@ export async function open(page: Page, url: string): Promise<Response> {
   return response!;
 }
 
-export const FORBIDDEN_TEXT =
-  'You do not have the required privileges to access this content. ' +
-  'If you believe this message to be in error, please contact your ' +
-  'project manager.';
-
-// The Horizon 'Forbidden' page served with HTTP 403 and no redirect.
+// A view's own access check failed (Django PermissionDenied): the 403 page.
 export async function expectForbidden(page: Page, url: string) {
-  const response = await open(page, url);
-  expect(response.status(), url).toBe(403);
-  await expect(page).toHaveURL(url);
-  await expect(page).toHaveTitle('- Forbidden - Nectar Dashboard');
-  await expect(page.getByRole('heading', { name: 'Forbidden' })).toBeVisible();
-  await expect(page.getByText(FORBIDDEN_TEXT)).toBeVisible();
+  await expect403Page(page, url);
 }
 
-// Horizon's NotAuthorized page (horizon/templates/not_authorized.html),
-// served with HTTP 403 and no redirect when a user lacks a panel's
-// permissions.  Non-admins get it for every /allocation/requests/ and
-// /allocation/approved_requests/ URL (observed live).
+// A Horizon panel permission failed (NotAuthorized, rendered through
+// not_authorized.html): the same 403 page.  Non-admins get it for every
+// /allocation/requests/ and /allocation/approved_requests/ URL (observed
+// live).
 export async function expectNotAuthorized(page: Page, url: string) {
-  const response = await open(page, url);
-  expect(response.status(), url).toBe(403);
-  await expect(page).toHaveURL(url);
-  await expect(page).toHaveTitle(
-    'Unauthorized. Please try logging in again. - Nectar Dashboard',
-  );
-  await expect(
-    page.getByText('You are not authorized to access this page'),
-  ).toBeVisible();
-  await expect(page.locator('.breadcrumb li')).toHaveCount(0);
+  await expect403Page(page, url);
 }
 
 // The plain-text 400 bodies returned by the approve and reject guards.

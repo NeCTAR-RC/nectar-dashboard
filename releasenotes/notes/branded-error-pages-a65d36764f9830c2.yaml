@@ -1,0 +1,10 @@
+---
+features:
+  - |
+    The dashboard now shows ARDC-styled pages when you do not have access to
+    a page (403), a page cannot be found (404) or something goes wrong on
+    the server (500). Each page explains what happened and offers a way
+    back into the dashboard and a support request. The way back is "Go
+    back" when you came from another dashboard page, and "Go home"
+    otherwise. The 500 page also links to the system status page in its
+    text.

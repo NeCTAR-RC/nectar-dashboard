@@ -1,0 +1,249 @@
+/**
+ * Error page styles, inlined by errors/base.html.
+ *
+ * Plain CSS because error pages may render without a request, so the
+ * theme's SCSS pipeline and static files are not available. The tokens,
+ * button looks and text link mirror theme/_variables.scss and
+ * theme/_styles.scss; keep them in step when the theme changes.
+ */
+:root {
+  --purple: #8E489B;
+  --yellow: #F8B20E;
+  --blue: #00A2C4;
+  --text: #16161d;
+  --text-muted: #666666;
+  --background: #ffffff;
+  --on-purple: #ffffff;
+  --on-yellow: #000000;
+  /* Bootstrap 3's btn-default with the theme's $btn-default-* values. */
+  --default-text: #333333;
+  --default-background: #ffffff;
+  --default-border: #cccccc;
+  --default-background-active: #e6e6e6;
+  --default-border-hover: #adadad;
+  --default-border-focus: #8c8c8c;
+
+  --font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-heading: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+  --font-size-lead: 1.125rem;
+  --font-size-button: 0.875rem;
+  --font-weight-bold: 600;
+  --font-weight-button: 700;
+  --letter-spacing-button: 0.5px;
+  --line-height: 1.5;
+  --line-height-heading: 1.2;
+
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+
+  --content-width: 42rem;
+  --graphic-width: 36rem;
+  --radius: 0.25rem;
+  --border-width: 1px;
+  --focus-ring: 3px solid var(--purple);
+  --focus-offset: 3px;
+  --chevron-size: 0.4em;
+  --chevron-gap: 0.625rem;
+  --chevron-stroke: 2px;
+  --transition-fast: 0.15s ease-in-out;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-family);
+  line-height: var(--line-height);
+}
+
+.error-page {
+  width: 100%;
+  max-width: var(--content-width);
+  padding: var(--space-xl) var(--space-m);
+  text-align: center;
+}
+
+.error-heading {
+  margin: 0 0 var(--space-m);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+}
+
+.error-subheading {
+  margin: 0 0 var(--space-l);
+  color: var(--text-muted);
+  font-size: var(--font-size-lead);
+}
+
+/**
+ * Links inside the text look like the theme's global link: purple and
+ * underlined, dark text with a blue underline on hover.
+ */
+.error-subheading a {
+  color: var(--purple);
+  text-decoration: underline;
+}
+
+.error-subheading a:hover {
+  color: var(--text);
+  text-decoration-color: var(--blue);
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-m);
+}
+
+.error-graphic {
+  width: 100%;
+  max-width: var(--graphic-width);
+  margin: var(--space-l) auto 0;
+}
+
+/**
+ * Some graphics move a part a little past their own edge: the drifting
+ * clouds reach up to 14 units beyond the 1000-unit drawing. Browsers clip
+ * an inline svg at its box, which cut those parts off, so let them show.
+ * The overhang stays inside the page's side padding at every width.
+ */
+.error-graphic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: var(--space-s) var(--space-m);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-button);
+  letter-spacing: var(--letter-spacing-button);
+  text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.btn:focus-visible,
+.error-subheading a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/**
+ * A chevron drawn from two borders, standing in for the theme's icon font.
+ * It points right; .btn-back turns it to point left.
+ */
+.btn-primary::after,
+.btn-back::before {
+  content: "";
+  width: var(--chevron-size);
+  height: var(--chevron-size);
+  border-top: var(--chevron-stroke) solid currentColor;
+  border-right: var(--chevron-stroke) solid currentColor;
+  transform: rotate(45deg);
+  transition: all var(--transition-fast);
+}
+
+/* The primary chevron only appears on hover, as in the theme. */
+.btn-primary {
+  color: var(--on-yellow);
+  background-color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.btn-primary::after {
+  width: 0;
+  border-width: 0;
+  opacity: 0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  color: var(--on-purple);
+  background-color: var(--purple);
+  border-color: var(--purple);
+}
+
+.btn-primary:hover::after,
+.btn-primary:focus-visible::after {
+  width: var(--chevron-size);
+  margin-left: var(--chevron-gap);
+  border-width: var(--chevron-stroke) var(--chevron-stroke) 0 0;
+  opacity: 1;
+}
+
+/**
+ * "Go back" is the yellow button with a left chevron before the text,
+ * always shown. It drops the hover chevron, so the button keeps its width
+ * when hovered; colours stay those of .btn-primary. On purpose it does not
+ * mirror the theme's .btn-back, which is a text link.
+ */
+.btn-back::before {
+  margin-right: var(--chevron-gap);
+  transform: rotate(-135deg);
+}
+
+.btn-back::after {
+  content: none;
+}
+
+/* No chevron. Hover is declared after focus so its border wins, as in Bootstrap. */
+.btn-default {
+  color: var(--default-text);
+  background-color: var(--default-background);
+  border-color: var(--default-border);
+}
+
+.btn-default:focus-visible {
+  background-color: var(--default-background-active);
+  border-color: var(--default-border-focus);
+}
+
+.btn-default:hover {
+  background-color: var(--default-background-active);
+  border-color: var(--default-border-hover);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn::before,
+  .btn::after {
+    transition: none;
+  }
+}

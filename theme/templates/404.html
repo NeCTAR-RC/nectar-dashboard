@@ -1,0 +1,14 @@
+{% extends "errors/base.html" %}
+
+{% block title %}404 Not found{% endblock %}
+
+{% block heading %}We couldn’t find that page{% endblock %}
+
+{% block subheading %}The page you’re looking for doesn’t exist or may have moved. Check the address, or return to the dashboard.{% endblock %}
+
+{% block actions %}
+  {% include "errors/_link_home.html" with variant="btn-primary" %}
+  {% include "errors/_link_help.html" with variant="btn-default" %}
+{% endblock %}
+
+{% block graphic %}{% include "errors/_graphic_404.svg" %}{% endblock %}
