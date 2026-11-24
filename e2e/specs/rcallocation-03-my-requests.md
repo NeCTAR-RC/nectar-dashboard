@@ -192,7 +192,7 @@ NOTES FOR TEST GENERATION (accordion panels, hangs)
 **Steps:**
   1. Navigate to /allocation/user_requests/edit_request/152182/ (use the row action 'Edit request'). Data: 152182. [verified live]
     - expect: HTTP 200; title 'Edit Allocation Request - Nectar Dashboard'; breadcrumb 'Allocations', 'My Requests', 'None'
-    - expect: h3 'Edit Allocation Request: About the Project'; h4 'ORCID Connected'; info panel 'Before you begin...'; no 'Attention' alert (no nags) and no Warnings block on fresh load
+    - expect: h3 'Edit Allocation Request: About the Project'; h4 'ORCID Connected'; info panel 'Before you begin...'; no 'Reminders to check' alert (no nags) and no Warnings block on fresh load
     - expect: Form id new-allocation, method post, action /allocation/user_requests/edit_request/152182/, novalidate
     - expect: Step tabs 'STEP 1: About the project' (#form-step1) and 'STEP 2: Cloud resources' (#form-step2)
     - expect: Panel headings in order: '1. Project Details', '2. Usage Information', '3. Fields of Research (FOR)', '4. Supported Institutions', '5. Investigator', '6. Project Support', '7. Research Grant Information', '8. Continue'; a hidden panel '8. Publication/Output and Impact' exists with class hidden. Only panelOne is open
@@ -279,17 +279,17 @@ NOTES FOR TEST GENERATION (accordion panels, hangs)
     - expect: panelJustification: usage_patterns, geographic_requirements empty; usage_types checkboxes with only 'Collaborating with other institutions' checked
     - expect: The page has a 'Submit' button (input type submit) and no 'Submit ignoring warnings' button on fresh load
 
-#### 1.18. 4.2 Attention alert and Attention Required modal content on 152179
+#### 1.18. 4.2 Reminders alert and Attention Required modal content on 152179
 
 **File:** `tests/rcallocation/03-my-requests/amend-attention-blocks.spec.ts`
 
 **Steps:**
-  1. Load /allocation/user_requests/edit_change_request/152179/ and read the 'Attention' alert and the modal immediately. Data: 152179. [verified live]
-    - expect: Alert (class alert alert-warning, role alert) has h4 'Attention' with a warning icon, paragraph 'There are items that require your attention before you submit this form.' and an input button 'Review Reminders' (onclick show_nags())
+  1. Load /allocation/user_requests/edit_change_request/152179/ and read the 'Reminders to check' alert and the modal immediately. Data: 152179. [verified live]
+    - expect: Alert (class alert alert-info, role alert; not alert-warning, because reminders never block a submit) has h4 'Reminders to check' with an info icon, paragraphs 'These are suggestions to help you complete the form. They won't stop you from submitting.' and 'This message stays on the page so you can come back to it.', and an input button 'Review reminders' (onclick show_nags())
     - expect: On load the modal #modal-nags (class 'modal in') is displayed (display block) with title 'Attention Required' and a close (x) button
     - expect: Modal body paragraph: 'The following items require your attention before you submit this amendment. These may be a result of changes that we have made to this form since your last submission.'
     - expect: Modal list has one item: 'Please provide an impact and benefit statement for your project. Also include any publications which have occurred since your last renewal. Providing this information supports the ongoing sustainability of the ARDC Nectar Research Cloud.'
-    - expect: Modal footer has one 'Close' button; after closing, display is none. Clicking 'Review Reminders' reopens it (derived from the onclick handler, not exercised)
+    - expect: Modal footer has one 'Close' button; after closing, display is none. Clicking 'Review reminders' reopens it (derived from the onclick handler, not exercised)
 
 #### 1.19. 4.3 Invalid amend submit with past-year fields cleared
 

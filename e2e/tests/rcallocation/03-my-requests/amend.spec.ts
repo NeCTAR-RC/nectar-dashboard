@@ -191,22 +191,28 @@ test.describe('My Requests user amend form', () => {
     await expect(ignoreWarningsButton(page)).toHaveCount(0);
   });
 
-  test('1.18 (4.2) Attention alert and Attention Required modal', async ({
+  test('1.18 (4.2) Reminders alert and Attention Required modal', async ({
     page,
     allocations,
   }) => {
     const a = await createAmendable(allocations);
     await gotoAmend(page, a.id);
 
-    const alert = page.locator('.alert.alert-warning[role=alert]', {
-      has: page.locator('h4', { hasText: 'Attention' }),
+    // Reminders never block a submit, so the box wears the info look, not
+    // the warning look that the Warnings block uses.
+    const alert = page.locator('.alert.alert-info[role=alert]', {
+      has: page.locator('h4', { hasText: 'Reminders to check' }),
     });
     await expect(alert).toBeVisible();
-    await expect(alert.locator('h4 .fa-warning')).toHaveCount(1);
-    await expect(alert.locator('p')).toHaveText(
-      'There are items that require your attention before you submit this form.',
-    );
-    const review = alert.locator('input[type=button][value="Review Reminders"]');
+    await expect(alert).not.toHaveClass(/\balert-warning\b/);
+    await expect(alert.locator('h4 .fa-info-circle')).toHaveCount(1);
+    await expect(alert.locator('h4 .fa-warning')).toHaveCount(0);
+    await expect(alert.locator('p')).toHaveText([
+      "These are suggestions to help you complete the form. They won't stop " +
+        'you from submitting.',
+      'This message stays on the page so you can come back to it.',
+    ]);
+    const review = alert.locator('input[type=button][value="Review reminders"]');
     await expect(review).toHaveAttribute('onclick', 'show_nags()');
 
     // The modal is open on load.
@@ -226,7 +232,7 @@ test.describe('My Requests user amend form', () => {
     await closeNags(page);
     await expect(modal).toHaveCSS('display', 'none');
 
-    // Review Reminders reopens it.
+    // Review reminders reopens it.
     await review.click();
     await expect(modal).toBeVisible();
     await expect(modal.locator('.modal-body li')).toHaveText([NO_PUBLICATIONS_NAG]);

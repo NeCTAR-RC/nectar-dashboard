@@ -80,11 +80,12 @@
             {% include "rcallocation/warnings.html" %}
           {% endif %}
             {% if nags|length > 0 %}
-            <div class="alert alert-warning" role="alert">
-              <h4><span class="fa fa-warning"></span> Attention</h4>
-              <p class="pb-4">There are items that require your attention before you submit this form.</p>
+            <div class="alert alert-info" role="alert">
+              <h4><i class="fa fa-info-circle" aria-hidden="true"></i> Reminders to check</h4>
+              <p>These are suggestions to help you complete the form. They won't stop you from submitting.</p>
+              <p class="pb-4">This message stays on the page so you can come back to it.</p>
               <input class="btn btn-default submit-form-button" type="button"
-                    onClick="show_nags()" value="Review Reminders">
+                    onClick="show_nags()" value="Review reminders">
             </div>
           {% endif %}
         </div>
