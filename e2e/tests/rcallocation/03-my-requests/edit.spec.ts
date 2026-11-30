@@ -97,7 +97,7 @@ test.describe('My Requests user edit form', () => {
     await expect(page.getByRole('heading', { name: 'Before you begin...' })).toBeVisible();
     // No nags and no warnings on a fresh load.
     await expect(page.locator('#modal-nags')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Attention' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Reminders to check' })).toHaveCount(0);
     await expect(page.locator('.alert-warning', { hasText: 'Warnings' })).toHaveCount(0);
 
     await expect(form(page)).toHaveAttribute('method', 'post');
