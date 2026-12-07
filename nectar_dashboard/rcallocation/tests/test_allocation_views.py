@@ -229,9 +229,15 @@ class ApproverRequestTestCase(base.BaseApproverTestCase):
             'in this case your request has been declined', call_kwargs['body']
         )
 
-    def post_green_arc_request(self, url_name, **extra_form_values):
-        """Post an approver form for a Green request with a current ARC
-        grant and National unset, without ignoring warnings.
+    def post_arc_request(
+        self,
+        url_name,
+        level=models.AllocationRequest.GREEN,
+        **extra_form_values,
+    ):
+        """Post an approver form for a request with a current ARC grant,
+        National unset and the given data classification, without ignoring
+        warnings.
 
         Returns the warning codes shown by the view, empty when the view
         accepted the form without warnings.
@@ -239,7 +245,7 @@ class ApproverRequestTestCase(base.BaseApproverTestCase):
         allocation = factories.AllocationFactory.create(
             contact_email=self.user.name,
             national=False,
-            data_classification_level=models.AllocationRequest.GREEN,
+            data_classification_level=level,
         )
         factories.GrantFactory.create(
             allocation_id=allocation.id,
@@ -268,14 +274,30 @@ class ApproverRequestTestCase(base.BaseApproverTestCase):
         return [w[0] for w in response.context['warnings']]
 
     def test_approver_edit_page_does_not_warn_national_not_flagged(self):
-        codes = self.post_green_arc_request('edit_request')
+        codes = self.post_arc_request('edit_request')
         self.assertNotIn(checkers.NATIONAL_NOT_FLAGGED, codes)
 
     def test_approve_page_warns_national_not_flagged(self):
-        codes = self.post_green_arc_request(
+        codes = self.post_arc_request(
             'approve_request', associated_site=common.get_site('uom').id
         )
         self.assertIn(checkers.NATIONAL_NOT_FLAGGED, codes)
+
+    def test_approve_page_warns_national_not_flagged_yellow(self):
+        codes = self.post_arc_request(
+            'approve_request',
+            level=models.AllocationRequest.YELLOW,
+            associated_site=common.get_site('uom').id,
+        )
+        self.assertIn(checkers.NATIONAL_NOT_FLAGGED, codes)
+
+    def test_approve_page_does_not_warn_national_not_flagged_orange(self):
+        codes = self.post_arc_request(
+            'approve_request',
+            level=models.AllocationRequest.ORANGE,
+            associated_site=common.get_site('uom').id,
+        )
+        self.assertNotIn(checkers.NATIONAL_NOT_FLAGGED, codes)
 
     def test_pending_list(self):
         factories.AllocationFactory.create(

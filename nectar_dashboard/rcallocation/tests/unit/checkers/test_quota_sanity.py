@@ -328,8 +328,23 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
         )
         self.assertIsNone(checkers.grant_checks(checker))
 
-    def build_green_allocation(self, **kwargs):
-        """Create an allocation that is Green and not flagged National."""
+    # The classifications that may qualify as National, listed here rather
+    # than read from checkers so that a change to the set fails a test.
+    QUALIFYING_LEVELS = (
+        models.AllocationRequest.GREEN,
+        models.AllocationRequest.YELLOW,
+    )
+
+    NATIONAL_NOT_FLAGGED_TEXT = (
+        'This request is not currently flagged as National, but it has a '
+        'current research grant or ARDC/NCRIS support and a "Green" or '
+        '"Yellow" data classification, so it may qualify as National. Check '
+        'the grant or support details and, if the criteria are met, set the '
+        'National flag.'
+    )
+
+    def build_unflagged_allocation(self, **kwargs):
+        """Create an allocation not flagged National, Green by default."""
         values = {
             'project_name': 'fun',
             'national': False,
@@ -339,7 +354,7 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
         return factories.AllocationFactory.create(**values)
 
     def test_national_not_flagged_not_approving(self):
-        allocation = self.build_green_allocation()
+        allocation = self.build_unflagged_allocation()
         factories.GrantFactory.create(
             allocation_id=allocation.id,
             grant_type='arc',
@@ -349,7 +364,7 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
         self.assertIsNone(checkers.national_not_flagged_check(checker))
 
     def test_national_not_flagged_approver_edit_page(self):
-        allocation = self.build_green_allocation()
+        allocation = self.build_unflagged_allocation()
         factories.GrantFactory.create(
             allocation_id=allocation.id,
             grant_type='arc',
@@ -361,38 +376,106 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
         self.assertIsNone(checkers.national_not_flagged_check(checker))
 
     def test_national_not_flagged_already_national(self):
-        allocation = self.build_green_allocation(national=True)
-        factories.GrantFactory.create(
-            allocation_id=allocation.id,
-            grant_type='arc',
-            last_year_funded=20000,
-        )
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        self.assertIsNone(checkers.national_not_flagged_check(checker))
-
-    def test_national_not_flagged_no_grants_or_support(self):
-        allocation = self.build_green_allocation()
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        self.assertIsNone(checkers.national_not_flagged_check(checker))
-
-    def test_national_not_flagged_current_grant_of_each_type(self):
-        for grant_type in checkers.NATIONAL_GRANT_TYPES:
-            with self.subTest(grant_type=grant_type):
-                allocation = self.build_green_allocation()
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    national=True, data_classification_level=level
+                )
                 factories.GrantFactory.create(
                     allocation_id=allocation.id,
-                    grant_type=grant_type,
+                    grant_type='arc',
                     last_year_funded=20000,
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertIsNone(checkers.national_not_flagged_check(checker))
+
+    def test_national_not_flagged_no_grants_or_support(self):
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertIsNone(checkers.national_not_flagged_check(checker))
+
+    def test_national_not_flagged_current_grant_of_each_type(self):
+        for level in self.QUALIFYING_LEVELS:
+            for grant_type in checkers.NATIONAL_GRANT_TYPES:
+                with self.subTest(level=level, grant_type=grant_type):
+                    allocation = self.build_unflagged_allocation(
+                        data_classification_level=level
+                    )
+                    factories.GrantFactory.create(
+                        allocation_id=allocation.id,
+                        grant_type=grant_type,
+                        last_year_funded=20000,
+                    )
+                    checker = build_checker(
+                        [],
+                        approver='test_user',
+                        allocation=allocation,
+                        approve_action=True,
+                    )
+                    res = checkers.national_not_flagged_check(checker)
+                    self.assertEqual(1, len(res))
+                    self.assertEqual(checkers.NATIONAL_NOT_FLAGGED, res[0][0])
+
+    def test_national_not_flagged_industry_grant(self):
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                factories.GrantFactory.create(
+                    allocation_id=allocation.id,
+                    grant_type='industry',
+                    last_year_funded=20000,
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertIsNone(checkers.national_not_flagged_check(checker))
+
+    def test_national_not_flagged_old_grant(self):
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                factories.GrantFactory.create(
+                    allocation_id=allocation.id,
+                    grant_type='arc',
+                    last_year_funded=2000,
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertIsNone(checkers.national_not_flagged_check(checker))
+
+    def test_national_not_flagged_ardc_support(self):
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                allocation.ardc_support.add(
+                    factories.ARDCSupportFactory.create()
                 )
                 checker = build_checker(
                     [],
@@ -404,67 +487,54 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
                 self.assertEqual(1, len(res))
                 self.assertEqual(checkers.NATIONAL_NOT_FLAGGED, res[0][0])
 
-    def test_national_not_flagged_industry_grant(self):
-        allocation = self.build_green_allocation()
-        factories.GrantFactory.create(
-            allocation_id=allocation.id,
-            grant_type='industry',
-            last_year_funded=20000,
-        )
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        self.assertIsNone(checkers.national_not_flagged_check(checker))
-
-    def test_national_not_flagged_old_grant(self):
-        allocation = self.build_green_allocation()
-        factories.GrantFactory.create(
-            allocation_id=allocation.id,
-            grant_type='arc',
-            last_year_funded=2000,
-        )
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        self.assertIsNone(checkers.national_not_flagged_check(checker))
-
-    def test_national_not_flagged_ardc_support(self):
-        allocation = self.build_green_allocation()
-        allocation.ardc_support.add(factories.ARDCSupportFactory.create())
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        res = checkers.national_not_flagged_check(checker)
-        self.assertEqual(1, len(res))
-        self.assertEqual(checkers.NATIONAL_NOT_FLAGGED, res[0][0])
-
     def test_national_not_flagged_ncris_facility(self):
-        allocation = self.build_green_allocation()
-        allocation.ncris_facilities.add(
-            factories.NCRISFacilityFactory.create()
-        )
-        checker = build_checker(
-            [],
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        res = checkers.national_not_flagged_check(checker)
-        self.assertEqual(1, len(res))
-        self.assertEqual(checkers.NATIONAL_NOT_FLAGGED, res[0][0])
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                allocation.ncris_facilities.add(
+                    factories.NCRISFacilityFactory.create()
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                res = checkers.national_not_flagged_check(checker)
+                self.assertEqual(1, len(res))
+                self.assertEqual(checkers.NATIONAL_NOT_FLAGGED, res[0][0])
+
+    def test_national_not_flagged_warning_text(self):
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                factories.GrantFactory.create(
+                    allocation_id=allocation.id,
+                    grant_type='arc',
+                    last_year_funded=20000,
+                )
+                checker = build_checker(
+                    [],
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertEqual(
+                    [
+                        (
+                            checkers.NATIONAL_NOT_FLAGGED,
+                            self.NATIONAL_NOT_FLAGGED_TEXT,
+                        )
+                    ],
+                    checkers.national_not_flagged_check(checker),
+                )
 
     def test_national_not_flagged_other_classifications(self):
         levels = [
-            models.AllocationRequest.YELLOW,
             models.AllocationRequest.ORANGE,
             models.AllocationRequest.RED,
             models.AllocationRequest.NOT_SURE,
@@ -472,7 +542,7 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
         ]
         for level in levels:
             with self.subTest(level=level):
-                allocation = self.build_green_allocation(
+                allocation = self.build_unflagged_allocation(
                     data_classification_level=level
                 )
                 factories.GrantFactory.create(
@@ -489,19 +559,23 @@ class QuotaSanityApproverChecksTest(base.BaseTestCase):
                 self.assertIsNone(checkers.national_not_flagged_check(checker))
 
     def test_national_not_flagged_form_sets_national(self):
-        allocation = self.build_green_allocation()
-        factories.GrantFactory.create(
-            allocation_id=allocation.id,
-            grant_type='arc',
-            last_year_funded=20000,
-        )
-        checker = build_checker(
-            FakeForm({'national': True}),
-            approver='test_user',
-            allocation=allocation,
-            approve_action=True,
-        )
-        self.assertIsNone(checkers.national_not_flagged_check(checker))
+        for level in self.QUALIFYING_LEVELS:
+            with self.subTest(level=level):
+                allocation = self.build_unflagged_allocation(
+                    data_classification_level=level
+                )
+                factories.GrantFactory.create(
+                    allocation_id=allocation.id,
+                    grant_type='arc',
+                    last_year_funded=20000,
+                )
+                checker = build_checker(
+                    FakeForm({'national': True}),
+                    approver='test_user',
+                    allocation=allocation,
+                    approve_action=True,
+                )
+                self.assertIsNone(checkers.national_not_flagged_check(checker))
 
     def test_std_organisation(self):
         allocation = factories.AllocationFactory.create(project_name='fun')

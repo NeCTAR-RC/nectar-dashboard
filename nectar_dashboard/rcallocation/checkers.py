@@ -30,6 +30,14 @@ FOR_CODES = forcodes.FOR_CODES[forcodes.FOR_SERIES]
 # Industry, state, institutional, external and NZ grants do not.
 NATIONAL_GRANT_TYPES = ('arc', 'nhmrc', 'mrff', 'comp', 'govt', 'rdc')
 
+# The data classifications for which a request may qualify as National.
+# Yellow joined Green in December 2026, when it was confirmed that Yellow
+# data is acceptable on Nectar.
+NATIONAL_DATA_CLASSIFICATIONS = (
+    models.AllocationRequest.GREEN,
+    models.AllocationRequest.YELLOW,
+)
+
 
 # The following warning code strings will used as anchors in the
 # support page that contains "more information" about the errors.
@@ -214,9 +222,9 @@ def national_not_flagged_check(context):
     change, because grant details have grey areas that an approver has to
     read: for example NCRIS support versus merely using an NCRIS facility.
 
-    Only Green data triggers it, because it is not yet decided whether
-    Yellow data can go on the national node.  The classification comes from
-    the stored request (the approve form does not carry it), while National
+    Only Green and Yellow data trigger it (see
+    NATIONAL_DATA_CLASSIFICATIONS).  The classification comes from the
+    stored request (the approve form does not carry it), while National
     reflects what the approver is about to submit.
     """
     if not (context.approving and context.approve_action):
@@ -229,7 +237,7 @@ def national_not_flagged_check(context):
         return None
     if (
         context.get_field('data_classification_level')
-        != models.AllocationRequest.GREEN
+        not in NATIONAL_DATA_CLASSIFICATIONS
     ):
         return None
     if not meets_national_criteria(context.allocation):
@@ -239,9 +247,9 @@ def national_not_flagged_check(context):
             NATIONAL_NOT_FLAGGED,
             "This request is not currently flagged as National, but it has a "
             "current research grant or ARDC/NCRIS support and a "
-            '"Green" data classification, so it may qualify as National. '
-            "Check the grant or support details and, if the criteria are "
-            "met, set the National flag.",
+            '"Green" or "Yellow" data classification, so it may qualify as '
+            "National. Check the grant or support details and, if the "
+            "criteria are met, set the National flag.",
         )
     ]
 
